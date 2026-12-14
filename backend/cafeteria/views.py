@@ -1,6 +1,6 @@
 from django.db.models.deletion import ProtectedError
 
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, filters
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
@@ -16,6 +16,9 @@ from .serializers import (
 from .permissions import EsEncargadoOLectura
 
 
+# ==========================================
+# USUARIO AUTENTICADO
+# ==========================================
 
 class UsuarioActualView(APIView):
 
@@ -31,6 +34,9 @@ class UsuarioActualView(APIView):
         )
 
 
+# ==========================================
+# CRUD CATEGORÍAS
+# ==========================================
 
 class CategoriaViewSet(viewsets.ModelViewSet):
 
@@ -67,7 +73,9 @@ class CategoriaViewSet(viewsets.ModelViewSet):
             )
 
 
-
+# ==========================================
+# CRUD PRODUCTOS
+# ==========================================
 
 class ProductoViewSet(viewsets.ModelViewSet):
 
@@ -81,6 +89,11 @@ class ProductoViewSet(viewsets.ModelViewSet):
         IsAuthenticated,
         EsEncargadoOLectura,
     ]
+
+    # Buscador por nombre y código
+    filter_backends = [filters.SearchFilter]
+
+    search_fields = ['nombre', 'codigo']
 
     def destroy(self, request, *args, **kwargs):
 
