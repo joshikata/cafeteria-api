@@ -1,11 +1,35 @@
-from django.urls import path
+from django.urls import path, include
+
+from rest_framework.routers import SimpleRouter
 
 from rest_framework_simplejwt.views import (
     TokenObtainPairView,
     TokenRefreshView,
 )
 
-from .views import UsuarioActualView
+from .views import (
+    UsuarioActualView,
+    CategoriaViewSet,
+    ProductoViewSet,
+)
+
+
+
+router = SimpleRouter()
+
+router.register(
+    'categorias',
+    CategoriaViewSet,
+    basename='categoria'
+)
+
+router.register(
+    'productos',
+    ProductoViewSet,
+    basename='producto'
+)
+
+
 
 
 urlpatterns = [
@@ -27,4 +51,6 @@ urlpatterns = [
         UsuarioActualView.as_view(),
         name='usuario_actual'
     ),
+
+    path('', include(router.urls)),
 ]

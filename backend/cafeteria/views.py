@@ -1,14 +1,21 @@
+from django.db.models.deletion import ProtectedError
+
+from rest_framework import viewsets, status
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
-from rest_framework import status
 
-from .serializers import UsuarioSerializer
+from .models import Categoria, Producto
+
+from .serializers import (
+    UsuarioSerializer,
+    CategoriaSerializer,
+    ProductoSerializer,
+)
+
+from .permissions import EsEncargadoOLectura
 
 
-# ==========================================
-# USUARIO AUTENTICADO
-# ==========================================
 
 class UsuarioActualView(APIView):
 
@@ -22,3 +29,78 @@ class UsuarioActualView(APIView):
             serializer.data,
             status=status.HTTP_200_OK
         )
+
+
+
+class CategoriaViewSet(viewsets.ModelViewSet):
+
+    queryset = Categoria.objects.all()
+
+    serializer_class = CategoriaSerializer
+
+    permission_classes = [
+        IsAuthenticated,
+        EsEncargadoOLectura,
+    ]
+
+    def destroy(self, request, *args, **kwargs):
+
+        categoria = self.get_object()
+
+        try:
+            categoria.delete()
+
+            return Response(
+                status=status.HTTP_204_NO_CONTENT
+            )
+
+        except ProtectedError:
+
+            return Response(
+                {
+                    'detail': (
+                        'No se puede eliminar la categoría '
+                        'porque contiene productos asociados.'
+                    )
+                },
+                status=status.HTTP_409_CONFLICT
+            )
+
+
+
+
+class ProductoViewSet(viewsets.ModelViewSet):
+
+    queryset = Producto.objects.select_related(
+        'categoria'
+    ).all()
+
+    serializer_class = ProductoSerializer
+
+    permission_classes = [
+        IsAuthenticated,
+        EsEncargadoOLectura,
+    ]
+
+    def destroy(self, request, *args, **kwargs):
+
+        producto = self.get_object()
+
+        try:
+            producto.delete()
+
+            return Response(
+                status=status.HTTP_204_NO_CONTENT
+            )
+
+        except ProtectedError:
+
+            return Response(
+                {
+                    'detail': (
+                        'No se puede eliminar el producto '
+                        'porque está asociado a un pedido.'
+                    )
+                },
+                status=status.HTTP_409_CONFLICT
+            )
