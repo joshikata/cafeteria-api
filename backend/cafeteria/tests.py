@@ -542,3 +542,109 @@ class CatalogoAPITest(APITestCase):
                 pk=self.producto.id
             ).exists()
         )
+
+# ==========================================
+# PRUEBAS DE PRIVACIDAD DE PEDIDOS
+# ==========================================
+
+class PrivacidadPedidoTest(APITestCase):
+
+    def setUp(self):
+
+        self.cliente1 = User.objects.create_user(
+            username='cliente_privado_1'
+        )
+
+        self.cliente2 = User.objects.create_user(
+            username='cliente_privado_2'
+        )
+
+        self.encargado = User.objects.create_user(
+            username='encargado_privado',
+            is_staff=True
+        )
+
+        self.pedido1 = Pedido.objects.create(
+            usuario=self.cliente1,
+            hora_retiro=time(12, 0),
+            total=4500
+        )
+
+        self.pedido2 = Pedido.objects.create(
+            usuario=self.cliente2,
+            hora_retiro=time(13, 0),
+            total=6000
+        )
+
+    # Cliente consulta sus propios pedidos
+    def test_historial_propio(self):
+
+        self.client.force_authenticate(
+            user=self.cliente1
+        )
+
+        response = self.client.get('/api/pedidos/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['count'], 1)
+
+        self.assertEqual(
+            response.data['results'][0]['id'],
+            self.pedido1.id
+        )
+
+    # Cliente consulta pedido ajeno
+    def test_pedido_ajeno_devuelve_404(self):
+
+        self.client.force_authenticate(
+            user=self.cliente1
+        )
+
+        response = self.client.get(
+            f'/api/pedidos/{self.pedido2.id}/'
+        )
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_404_NOT_FOUND
+        )
+
+    # Cliente consulta su propio pedido
+    def test_consultar_pedido_propio(self):
+
+        self.client.force_authenticate(
+            user=self.cliente1
+        )
+
+        response = self.client.get(
+            f'/api/pedidos/{self.pedido1.id}/'
+        )
+
+        self.assertEqual(response.status_code, 200)
+
+        self.assertEqual(
+            response.data['id'],
+            self.pedido1.id
+        )
+
+    # Encargado consulta pedidos del día
+    def test_encargado_consulta_pedidos(self):
+
+        self.client.force_authenticate(
+            user=self.encargado
+        )
+
+        response = self.client.get('/api/pedidos/')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data['count'], 2)
+
+    # Usuario sin autenticación
+    def test_historial_sin_autenticacion(self):
+
+        response = self.client.get('/api/pedidos/')
+
+        self.assertEqual(
+            response.status_code,
+            status.HTTP_401_UNAUTHORIZED
+        )
