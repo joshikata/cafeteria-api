@@ -1,0 +1,12 @@
+# The deployable site is the Vite + React app in /frontend.
+# The Django API in /backend is not built or served by Netlify.
+[build]
+  base = "frontend"
+  # Install from the lockfile first so the build works even when
+  # dependencies aren't pre-installed (e.g. CLI/agent deploys).
+  command = "npm ci && npm run build"
+  publish = "dist"
+
+[build.environment]
+  # Vite 7 requires Node ^20.19 or >=22.12
+  NODE_VERSION = "22"
