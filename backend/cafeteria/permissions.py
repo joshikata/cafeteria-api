@@ -1,4 +1,9 @@
-from rest_framework.permissions import BasePermission, SAFE_METHODS
+from rest_framework.permissions import (
+    BasePermission,
+    SAFE_METHODS,
+)
+
+from .roles import rol_usuario
 
 
 class EsEncargadoOLectura(BasePermission):
@@ -13,4 +18,4 @@ class EsEncargadoOLectura(BasePermission):
         if request.method in SAFE_METHODS:
             return True
 
-        return request.user.is_staff
+        return rol_usuario(request.user) == 'encargado'

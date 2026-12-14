@@ -1,3 +1,4 @@
+
 from django.core.management.base import BaseCommand, CommandError
 from django.contrib.auth import get_user_model
 from django.db import transaction
@@ -126,6 +127,12 @@ class Command(BaseCommand):
                 'password': config('DEMO_CLIENTE2_PASSWORD'),
                 'is_staff': False,
             },
+            {
+                'username': 'barista',
+                'email': 'barista@example.com',
+                'password': config('DEMO_BARISTA_PASSWORD'),
+                'is_staff': False,
+            }
         ]
 
         for datos in usuarios:

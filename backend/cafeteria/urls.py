@@ -8,12 +8,18 @@ from rest_framework_simplejwt.views import (
 )
 
 from .views import (
+    ApiRootView,
     UsuarioActualView,
     CategoriaViewSet,
     ProductoViewSet,
 )
 
+from .views_pedidos import PedidoViewSet
 
+
+# ==========================================
+# ROUTER
+# ==========================================
 
 router = SimpleRouter()
 
@@ -29,10 +35,24 @@ router.register(
     basename='producto'
 )
 
+router.register(
+    'pedidos',
+    PedidoViewSet,
+    basename='pedido'
+)
 
 
+# ==========================================
+# ENDPOINTS
+# ==========================================
 
 urlpatterns = [
+
+    path(
+        '',
+        ApiRootView.as_view(),
+        name='api_root'
+    ),
 
     path(
         'auth/login/',

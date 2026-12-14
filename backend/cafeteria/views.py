@@ -4,7 +4,7 @@ from django.db.models.deletion import ProtectedError
 from rest_framework import viewsets, status, filters
 from rest_framework.views import APIView
 from rest_framework.response import Response
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 
 from .models import Categoria, Producto
 
@@ -15,6 +15,22 @@ from .serializers import (
 )
 
 from .permissions import EsEncargadoOLectura
+
+
+class ApiRootView(APIView):
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+
+        return Response({
+            'login': request.build_absolute_uri('/api/auth/login/'),
+            'refresh': request.build_absolute_uri('/api/auth/refresh/'),
+            'usuario_actual': request.build_absolute_uri('/api/me/'),
+            'categorias': request.build_absolute_uri('/api/categorias/'),
+            'productos': request.build_absolute_uri('/api/productos/'),
+            'pedidos': request.build_absolute_uri('/api/pedidos/'),
+        })
 
 
 # ==========================================

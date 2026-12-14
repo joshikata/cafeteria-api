@@ -1,3 +1,4 @@
+from .roles import rol_usuario
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
 
@@ -28,11 +29,7 @@ class UsuarioSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
     def get_rol(self, obj):
-
-        if obj.is_staff:
-            return 'encargado'
-
-        return 'cliente'
+        return rol_usuario(obj)
 
 
 # ==========================================
