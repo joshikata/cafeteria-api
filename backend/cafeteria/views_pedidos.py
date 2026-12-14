@@ -1,5 +1,6 @@
 from django.utils import timezone
-
+from rest_framework.decorators import action
+from .servicios_pedidos import cancelar_pedido
 from rest_framework import viewsets, status, mixins
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -27,6 +28,26 @@ class PedidoViewSet(
 ):
 
     permission_classes = [IsAuthenticated]
+        # ======================================
+    # CANCELAR PEDIDO
+    # ======================================
+
+    @action(detail=True, methods=['post'])
+    def cancelar(self, request, pk=None):
+
+        if request.user.is_staff:
+            raise PermissionDenied(
+                'Solo los clientes pueden cancelar pedidos.'
+            )
+
+        pedido = self.get_object()
+
+        pedido = cancelar_pedido(pedido)
+
+        return Response(
+            PedidoSerializer(pedido).data,
+            status=status.HTTP_200_OK
+        )
 
     # ======================================
     # SELECCIÓN DEL SERIALIZER
