@@ -1,4 +1,5 @@
 from django.utils import timezone
+from .servicios_pedidos import avanzar_estado_pedido
 from rest_framework.decorators import action
 from .servicios_pedidos import cancelar_pedido
 from rest_framework import viewsets, status, mixins
@@ -126,4 +127,24 @@ class PedidoViewSet(
         return Response(
             respuesta.data,
             status=status.HTTP_201_CREATED
+        )
+    # ======================================
+    # AVANZAR ESTADO
+    # ======================================
+
+    @action(detail=True, methods=['post'])
+    def avanzar(self, request, pk=None):
+
+        if not request.user.is_staff:
+            raise PermissionDenied(
+                'Solo el encargado puede avanzar pedidos.'
+            )
+
+        pedido = self.get_object()
+
+        pedido = avanzar_estado_pedido(pedido)
+
+        return Response(
+            PedidoSerializer(pedido).data,
+            status=status.HTTP_200_OK
         )

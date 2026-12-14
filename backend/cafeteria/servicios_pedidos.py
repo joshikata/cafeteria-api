@@ -224,3 +224,51 @@ def cancelar_pedido(pedido):
     pedido.refresh_from_db()
 
     return pedido
+
+# ==========================================
+# AVANZAR ESTADO DEL PEDIDO
+# ==========================================
+
+@transaction.atomic
+def avanzar_estado_pedido(pedido):
+
+    transiciones = {
+        Pedido.Estado.PENDIENTE:
+            Pedido.Estado.PREPARACION,
+
+        Pedido.Estado.PREPARACION:
+            Pedido.Estado.LISTO,
+
+        Pedido.Estado.LISTO:
+            Pedido.Estado.ENTREGADO,
+    }
+
+    siguiente_estado = transiciones.get(
+        pedido.estado
+    )
+
+    if siguiente_estado is None:
+        raise ValidationError({
+            'detail': (
+                'El pedido ya fue entregado o cancelado.'
+            )
+        })
+
+    actualizado = Pedido.objects.filter(
+        pk=pedido.pk,
+        estado=pedido.estado
+    ).update(
+        estado=siguiente_estado
+    )
+
+    if actualizado != 1:
+        raise ValidationError({
+            'detail': (
+                'El estado del pedido ha cambiado. '
+                'Actualiza la página.'
+            )
+        })
+
+    pedido.refresh_from_db()
+
+    return pedido
