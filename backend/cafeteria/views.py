@@ -1,3 +1,4 @@
+from django_filters.rest_framework import DjangoFilterBackend
 from django.db.models.deletion import ProtectedError
 
 from rest_framework import viewsets, status, filters
@@ -90,10 +91,20 @@ class ProductoViewSet(viewsets.ModelViewSet):
         EsEncargadoOLectura,
     ]
 
-    # Buscador por nombre y código
-    filter_backends = [filters.SearchFilter]
+    filter_backends = [
+        DjangoFilterBackend,
+        filters.SearchFilter,
+    ]
 
-    search_fields = ['nombre', 'codigo']
+    search_fields = [
+        'nombre',
+        'codigo',
+    ]
+
+    filterset_fields = [
+        'categoria',
+        'disponible',
+    ]
 
     def destroy(self, request, *args, **kwargs):
 

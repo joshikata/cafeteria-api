@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     # Librerías externas
     'rest_framework',
     'corsheaders',
+    'django_filters',
 
     # Aplicaciones propias
     'cafeteria',
